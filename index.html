@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Calendar UI</title>
+<style>
+/* ===================== Reset & Base Styles ===================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f0f2f5;
+}
+
+/* ===================== Calendar Container ===================== */
+.calendar {
+    width: 350px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+/* ===================== Header ===================== */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background-color: #4e73df;
+    color: #fff;
+}
+
+.calendar-header h2 {
+    font-size: 1.2rem;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.nav-buttons button {
+    background-color: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    font-size: 1rem;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nav-buttons button:hover {
+    background-color: rgba(255,255,255,0.4);
+}
+
+/* ===================== Week Days ===================== */
+.weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background-color: #e9ecef;
+    text-align: center;
+    padding: 10px 0;
+    font-weight: 600;
+    color: #495057;
+}
+
+/* ===================== Days ===================== */
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    padding: 10px;
+    gap: 5px;
+}
+
+.days div {
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.days div:hover {
+    background-color: #d1d7ff;
+}
+
+.days .today {
+    background-color: #4e73df;
+    color: #fff;
+}
+
+/* ===================== Responsive ===================== */
+@media (max-width: 400px) {
+    .calendar {
+        width: 95%;
+    }
+
+    .calendar-header h2 {
+        font-size: 1rem;
+    }
+
+    .nav-buttons button {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+    }
+
+    .days div {
+        padding: 8px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="calendar">
+    <div class="calendar-header">
+        <div class="nav-buttons">
+            <button id="prev">&#10094;</button>
+        </div>
+        <h2 id="monthYear">March 2026</h2>
+        <div class="nav-buttons">
+            <button id="next">&#10095;</button>
+        </div>
+    </div>
+    <div class="weekdays">
+        <div>Sun</div>
+        <div>Mon</div>
+        <div>Tue</div>
+        <div>Wed</div>
+        <div>Thu</div>
+        <div>Fri</div>
+        <div>Sat</div>
+    </div>
+    <div class="days" id="daysContainer">
+        <!-- Days will be dynamically added here -->
+    </div>
+</div>
+
+<script>
+// ===================== Calendar JS =====================
+const monthYear = document.getElementById('monthYear');
+const daysContainer = document.getElementById('daysContainer');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+
+let today = new Date();
+let currentMonth = today.getMonth();
+let currentYear = today.getFullYear();
+
+// Month Names
+const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+];
+
+// Render Calendar
+function renderCalendar(month, year) {
+    daysContainer.innerHTML = '';
+    monthYear.innerText = `${months[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const lastDate = new Date(year, month + 1, 0).getDate();
+
+    // Fill initial empty slots
+    for(let i=0; i<firstDay; i++){
+        const emptyDiv = document.createElement('div');
+        daysContainer.appendChild(emptyDiv);
+    }
+
+    // Fill days
+    for(let day=1; day<=lastDate; day++){
+        const dayDiv = document.createElement('div');
+        dayDiv.innerText = day;
+
+        // Highlight today
+        if(day === today.getDate() && month === today.getMonth() && year === today.getFullYear()){
+            dayDiv.classList.add('today');
+        }
+
+        daysContainer.appendChild(dayDiv);
+    }
+}
+
+// Navigation
+prevBtn.addEventListener('click', () => {
+    currentMonth--;
+    if(currentMonth < 0){
+        currentMonth = 11;
+        currentYear--;
+    }
+    renderCalendar(currentMonth, currentYear);
+});
+
+nextBtn.addEventListener('click', () => {
+    currentMonth++;
+    if(currentMonth > 11){
+        currentMonth = 0;
+        currentYear++;
+    }
+    renderCalendar(currentMonth, currentYear);
+});
+
+// Initial Render
+renderCalendar(currentMonth, currentYear);
+</script>
+
+</body>
+</html>
